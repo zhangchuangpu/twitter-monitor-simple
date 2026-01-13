@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  twitter-monitor:
+    build: .
+    container_name: twitter-monitor
+    restart: unless-stopped
+
+    # 环境变量配置（必填项）
+    environment:
+      # ==================== Twitter API 配置 ====================
+      # Twitter Bearer Token（必填）
+      - TWITTER_BEARER_TOKEN=YOUR_BEARER_TOKEN_HERE
+
+      # 监控的用户名（逗号分隔，必填）
+      - TWITTER_USERS=naki2012,elonmusk
+
+      # 每次检查获取的推文数（可选，默认5）
+      - MAX_TWEETS=5
+
+      # API 请求超时时间（毫秒，可选，默认30000）
+      - API_TIMEOUT=30000
+
+      # ==================== 邮件配置 ====================
+      # Gmail 发件邮箱（必填）
+      - EMAIL_FROM=your-email@gmail.com
+
+      # Gmail 应用密码（必填）
+      - EMAIL_PASSWORD=your-app-password
+
+      # 收件邮箱（必填）
+      - EMAIL_TO=receiver@gmail.com
+
+      # 是否发送错误邮件（可选，默认true）
+      - SEND_ERROR_EMAILS=true
+
+      # 错误静默期（秒，可选，默认3600）
+      - ERROR_SILENCE_PERIOD=3600
+
+      # ==================== 定时任务配置 ====================
+      # 是否启用定时任务（可选，默认true）
+      - SCHEDULE_ENABLED=true
+
+      # Cron 表达式（可选，默认每2小时）
+      - SCHEDULE_CRON=0 */2 * * *
+
+      # 启动时立即执行一次（可选，默认false）
+      - RUN_ON_START=true
+
+      # ==================== 高级配置 ====================
+      # 重试次数（可选，默认3）
+      - RETRY_TIMES=3
+
+      # 重试延迟（毫秒，可选，默认5000）
+      - RETRY_DELAY=5000
+
+      # 日志级别（可选：DEBUG/INFO/WARN/ERROR，默认INFO）
+      - LOG_LEVEL=INFO
+
+      # 健康检查端口（可选，默认3000）
+      - HEALTH_PORT=3000
+
+      # 时区设置
+      - TZ=Asia/Shanghai
+
+    # 数据持久化
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+    # 健康检查端口（可选，如果需要从外部访问健康检查端点）
+    # ports:
+    #   - "3000:3000"
+
+    # 日志配置
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
